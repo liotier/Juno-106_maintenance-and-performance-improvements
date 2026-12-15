@@ -30,7 +30,16 @@ Note that if you're mapping a button or switch on your controller that only send
 
 # Ouarpeggiator Integration
 
-This branch integrates with [Ouarpeggiator](https://liotier.github.io/ouarpeggiator/). Open both pages and the Ouarpeggiator will send MIDI note messages to 106.js via `postMessage`.
+This branch integrates with [Ouarpeggiator](https://liotier.github.io/Ouarpeggiator/), a Euclidean chord-progression arpeggiator. Choose "Juno-106 (new window)" as Ouarpeggiator's output: it opens 106.js in a new window and plays it with `postMessage`, with no Web MIDI or virtual MIDI port involved.
+
+Browsers keep a page's audio locked until someone interacts with it. If Ouarpeggiator's notes reach 106.js before that, a banner asks for one click anywhere on the 106.js page.
+
+The protocol, for anyone wanting to drive 106.js from another page:
+
+* 106.js accepts messages only from `https://liotier.github.io` and from `localhost` / `127.0.0.1` on any port (for local development). Everything else is ignored.
+* Notes: `{type: 'noteOn', value: 60}` and `{type: 'noteOff', value: 60}`, where `value` is a MIDI note number. Velocity is not used: the original Juno-106 keyboard was not velocity-sensitive either. `pitchBend` and `CC` messages in the same shape go to the same handler as Web MIDI input.
+* 106.js posts `'juno106:ready'` to its opener once loaded, and to any accepted page that sends `'juno106:ping'`. That lets a reloaded Ouarpeggiator reconnect to an open 106.js window without reloading it and losing the patch.
+* It then reports its audio state as `'juno106:audio:running'` or `'juno106:audio:suspended'`, and again whenever that state changes.
 
 # Synthesis Overview
 
