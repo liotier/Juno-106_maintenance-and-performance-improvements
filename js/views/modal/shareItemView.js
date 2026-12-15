@@ -25,10 +25,18 @@ define([
             },
 
             onShow: function() {
-                this.$('.js-share').on('click', function() {
-                    navigator.clipboard.writeText(this.url).then(function() {
+                // Backbone.Modal and the Marionette region each call onShow,
+                // so unbind first: one click must copy once.
+                this.$('.js-share').off('click.share').on('click.share', function() {
+                    var url = this.url;
+                    var copied = navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject(new Error('No Clipboard API'));
+                    copied.then(function() {
                         this.$('.js-share').removeClass('fa-share-square').addClass('fa-check-square');
-                    }.bind(this));
+                    }.bind(this), function() {
+                        // Clipboard refused (permission, or no secure context):
+                        // offer the URL for copying by hand instead.
+                        window.prompt('Copy your patch URL:', url);
+                    });
                 }.bind(this));
             },
 
