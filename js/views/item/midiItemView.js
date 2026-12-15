@@ -75,6 +75,11 @@ define([
                         } else {
                             that.render();
                         }
+                    }, function(err) {
+                        // Permission refused, or no MIDI service: show the
+                        // "no MIDI" state instead of leaving the label hidden.
+                        console.log('No MIDI access: ' + (err && err.message));
+                        that.render();
                     });
                 } catch (e) {
                     console.log('No MIDI access');

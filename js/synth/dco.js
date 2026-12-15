@@ -24,7 +24,6 @@ define([
             this.input = [];
             this.output = [];
             this.oscillators = [];
-            this.NUM_OSCILLATORS;
 
             var that = this;
             // Small random per-voice detuning for analogue warmth (±8 cents)
@@ -92,7 +91,7 @@ define([
             function createNoise(level) {
                 var gain;
 
-                whiteNoise = App.context.createBufferSource();
+                var whiteNoise = App.context.createBufferSource();
                 whiteNoise.buffer = getSharedNoiseBuffer();
                 whiteNoise.loop = true;
                 
