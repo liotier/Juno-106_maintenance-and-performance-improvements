@@ -150,6 +150,9 @@ GitHub Pages serves from `master-but-with-ouarpeggiator-integration`.
   * Fixed a per-note oscillator leak: every note left a silent detune oscillator running forever, progressively consuming CPU
   * Fixed chorus modulation depth going stale when delay or rate changed (tuna.js)
   * Fixed a crash when selecting a MIDI device without a previously-remembered one
+  * Fixed an intermittent startup failure ("Marionette is not defined") when the local templates arrived before Marionette did from the CDN
+  * Screens below 1024×768 get an explanation (the size the browser reports, and the effect of display scaling) instead of a bare refusal
+  * Ouarpeggiator bridge: reports whether audio is running, answers a reloaded Ouarpeggiator so it can reconnect, and asks for the click browsers require before sound
 
 # License
 
