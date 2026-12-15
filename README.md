@@ -30,7 +30,17 @@ Note that if you're mapping a button or switch on your controller that only send
 
 # Ouarpeggiator Integration
 
-This branch integrates with [Ouarpeggiator](https://liotier.github.io/ouarpeggiator/). Open both pages and the Ouarpeggiator will send MIDI note messages to 106.js via `postMessage`.
+This branch integrates with [Ouarpeggiator](https://liotier.github.io/Ouarpeggiator/), a Euclidean chord-progression arpeggiator. Choose "Juno-106 (new window)" as Ouarpeggiator's output: it opens 106.js in a new window and plays it with `postMessage`, with no Web MIDI or virtual MIDI port involved.
+
+Browsers keep a page's audio locked until someone interacts with it. If Ouarpeggiator's notes reach 106.js before that, a banner asks for one click anywhere on the 106.js page.
+
+The protocol, for anyone wanting to drive 106.js from another page:
+
+* 106.js accepts messages only from `https://liotier.github.io` and from `localhost` / `127.0.0.1` on any port (for local development). Everything else is ignored.
+* Notes: `{type: 'noteOn', value: 60}` and `{type: 'noteOff', value: 60}`, where `value` is a MIDI note number. Velocity is not used: the original Juno-106 keyboard was not velocity-sensitive either. `pitchBend` and `CC` messages in the same shape go to the same handler as Web MIDI input.
+* 106.js posts `'juno106:ready'` to its opener once loaded, and to any accepted page that sends `'juno106:ping'`. That lets a reloaded Ouarpeggiator reconnect to an open 106.js window without reloading it and losing the patch.
+* It then reports its audio state as `'juno106:audio:running'` or `'juno106:audio:suspended'`, and again whenever that state changes.
+* On a screen less than 1024 pixels wide or 768 high, 106.js shows an explanation instead of its control panel. The synth still plays incoming notes, and it also posts `'juno106:ui:unsupported'`, so that Ouarpeggiator can tell its user why the panel is missing.
 
 # Synthesis Overview
 
@@ -140,6 +150,12 @@ GitHub Pages serves from `master-but-with-ouarpeggiator-integration`.
   * Fixed a per-note oscillator leak: every note left a silent detune oscillator running forever, progressively consuming CPU
   * Fixed chorus modulation depth going stale when delay or rate changed (tuna.js)
   * Fixed a crash when selecting a MIDI device without a previously-remembered one
+  * Fixed an intermittent startup failure ("Marionette is not defined") when the local templates arrived before Marionette did from the CDN
+  * Screens below 1024×768 get an explanation (the size the browser reports, and the effect of display scaling) instead of a bare refusal
+  * Ouarpeggiator bridge: reports whether audio is running, answers a reloaded Ouarpeggiator so it can reconnect, and asks for the click browsers require before sound
+  * A refused MIDI permission now shows the no-MIDI state; the MIDI indicator used to vanish
+  * `Share patch` offers the URL for copying by hand when the clipboard is refused, and copies once per click instead of twice
+  * Text falls back to a sans-serif font, not the browser's serif default, when web fonts cannot load
 
 # License
 

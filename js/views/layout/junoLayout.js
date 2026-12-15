@@ -78,20 +78,119 @@ define([
                 this.listenTo(this.midiListener, 'message', this.handleMidi);
                 this.listenTo(this.synth, 'change', this.synthUpdateHandler);
 
-                // Ouarpeggiator integration: accept MIDI-style note messages
-                // from the Ouarpeggiator page and signal readiness back to it.
-                // Messages from any other origin are ignored silently —
-                // browser extensions and embedded frames post messages
-                // routinely, so logging them would just spam the console.
-                window.addEventListener('message', function(e) {
-                    if (e.origin !== 'https://liotier.github.io') {
+                this.initOuarpeggiatorBridge();
+            },
+
+            // Ouarpeggiator integration. Ouarpeggiator posts MIDI-style note
+            // objects ({type: 'noteOn'|'noteOff', value: <MIDI note>}), which
+            // go to the same handler as Web MIDI input. This window answers
+            // with plain strings: 'juno106:ready' on load and in reply to
+            // 'juno106:ping' (sent by an Ouarpeggiator page reconnecting to a
+            // window it opened before a reload), and 'juno106:audio:running' or
+            // 'juno106:audio:suspended' whenever the AudioContext changes
+            // state, so Ouarpeggiator can tell the user whether a click on
+            // this tab is still needed to hear anything, and
+            // 'juno106:ui:unsupported' when the screen is too small for the
+            // control panel (the synth still plays).
+            initOuarpeggiatorBridge: function() {
+                // The deployed Ouarpeggiator, plus local development servers.
+                // Messages from any other origin are ignored silently: browser
+                // extensions and embedded frames post messages routinely, so
+                // logging them would just spam the console.
+                var allowedOrigin = /^(https:\/\/liotier\.github\.io|https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
+                var context = App.context;
+                var midiVent = Backbone.Wreqr.radio.channel('midi').vent;
+                var banner = null;
+                // Where to report: whoever last spoke to us, else the opener.
+                // The opener's origin is unknown until it writes, so the first
+                // report goes to '*': these strings carry nothing private.
+                var peer = window.opener ? { win: window.opener, origin: '*' } : null;
+
+                function tell(message) {
+                    if (!peer || peer.win.closed) {
                         return;
                     }
-                    Backbone.Wreqr.radio.channel('midi').vent.trigger('message', e.data);
-                });
-                if (window.opener) {
-                    window.opener.postMessage('juno106:ready', 'https://liotier.github.io');
+                    try {
+                        peer.win.postMessage(message, peer.origin);
+                    } catch (err) {
+                        // Peer navigated away mid-call: nothing to tell.
+                    }
                 }
+
+                function audioState() {
+                    return 'juno106:audio:' + (context.state === 'running' ? 'running' : 'suspended');
+                }
+
+                function hideBanner() {
+                    if (banner) {
+                        banner.remove();
+                        banner = null;
+                    }
+                }
+
+                function showBanner() {
+                    if (banner || context.state === 'running') {
+                        return;
+                    }
+                    banner = document.createElement('div');
+                    banner.setAttribute('role', 'alert');
+                    banner.textContent = 'Ouarpeggiator is sending notes: click anywhere on this page to enable sound';
+                    banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:10000;' +
+                        'padding:12px;text-align:center;font:bold 15px sans-serif;cursor:pointer;' +
+                        'background:#f59e0b;color:#1a1a1a;box-shadow:0 2px 6px rgba(0,0,0,0.4)';
+                    document.body.appendChild(banner);
+                }
+
+                // Browsers create an AudioContext in the 'suspended' state when
+                // the page has not been interacted with yet, which is always
+                // the case for a window Ouarpeggiator opens. Resume it on the
+                // first interaction with this page, wherever it lands.
+                function unlockAudio() {
+                    if (context.state === 'suspended') {
+                        context.resume();
+                    }
+                }
+                ['pointerdown', 'keydown', 'touchstart'].forEach(function(type) {
+                    document.addEventListener(type, unlockAudio, true);
+                });
+
+                context.addEventListener('statechange', function() {
+                    if (context.state === 'running') {
+                        hideBanner();
+                    }
+                    tell(audioState());
+                });
+
+                window.addEventListener('message', function(e) {
+                    if (!allowedOrigin.test(e.origin)) {
+                        return;
+                    }
+                    peer = { win: e.source, origin: e.origin };
+
+                    if (e.data === 'juno106:ping') {
+                        announce();
+                        return;
+                    }
+                    if (!e.data || typeof e.data !== 'object') {
+                        return;
+                    }
+                    if (e.data.type === 'noteOn' && context.state !== 'running') {
+                        showBanner();
+                    }
+                    midiVent.trigger('message', e.data);
+                });
+
+                // 'juno106:ui:unsupported': the screen is too small for the
+                // control panel (see main.js), though the synth still plays.
+                function announce() {
+                    tell('juno106:ready');
+                    tell(audioState());
+                    if (App.screenTooSmall) {
+                        tell('juno106:ui:unsupported');
+                    }
+                }
+
+                announce();
             },
 
             onShow: function() {

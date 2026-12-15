@@ -1,3 +1,10 @@
+// Most views call Marionette.* (or Backbone.Marionette.*) while their module
+// is being defined, yet list only 'backbone' as a dependency. RequireJS runs a
+// module as soon as its own dependencies are in, so whenever the local
+// templates arrive before Marionette does from the CDN, a view runs first and
+// the page dies with "Marionette is not defined". Loading Marionette on its
+// own first guarantees the globals exist before any view is even requested.
+require(['backbone', 'backbone.marionette'], function() {
 require([
     'backbone',
     'backbone.marionette',
@@ -64,6 +71,12 @@ require([
     		return node;
     	};
         
+        // The control panel is laid out for at least 1024x768. Below that the
+        // panel is withheld (UnsupportedItemView explains why), but the synth
+        // still runs: notes from Ouarpeggiator or Web MIDI keep playing, and
+        // the Ouarpeggiator bridge reports the missing panel to its peer.
+        App.screenTooSmall = screen.width < 1024 || screen.height < 768;
+
         var junoLayout = new JunoLayout();
         var headerView = new HeaderItemView();
         var unsupported = new UnsupportedItemView();
@@ -86,11 +99,12 @@ require([
         
         
         
-        if(screen.width < 1024 || screen.height < 768) {
+        if(App.screenTooSmall) {
             App.content.show(unsupported);
         } else {
             App.content.show(junoLayout);
             App.header.show(headerView);
             App.menu.show(App.contextMenu);
         }        
+});
 });
