@@ -1,25 +1,40 @@
 {
-  // I want to use babel-eslint for parsing!
-  "parser": "babel-eslint",
+  // ESLint 8 (see .github/workflows/eslint.yml). The application code is ES5,
+  // loaded as AMD modules by RequireJS, so it is parsed as ES5 with the
+  // built-ins it relies on declared as globals. Vendored libraries are not
+  // linted.
+  "root": true,
+  "extends": "eslint:recommended",
+  "parserOptions": { "ecmaVersion": 5 },
   "env": {
-    // I write for browser
     "browser": true,
-    // in CommonJS
-    "node": true
-  },
-  // To give you an idea how to override rule options:
-  "rules": {
-    "quotes": [2, "single"],
-    "eol-last": [0],
-    "no-mixed-requires": [0],
-    "no-underscore-dangle": [0],
-    "no-trailing-spaces": [2, { "skipBlankLines": true }]
+    "amd": true
   },
   "globals": {
-    "define": true,
-    "Backbone": true,
-    "Marionette": true,
-    "_": true,
-    "$": true
-  }
+    "requirejs": "readonly",
+    "Backbone": "readonly",
+    "Marionette": "readonly",
+    "_": "readonly",
+    "$": "readonly",
+    "Promise": "readonly",
+    "Float32Array": "readonly"
+  },
+  "ignorePatterns": ["js/vendor/", "dist/"],
+  // Results go to GitHub code scanning, whose check fails on error-level
+  // alerts: likely bugs (eslint:recommended) stay errors, while style and
+  // tidiness are warnings, visible without blocking.
+  "rules": {
+    // Backbone and Marionette callbacks receive arguments they often ignore.
+    "no-unused-vars": ["warn", { "args": "none" }],
+    "no-empty": "warn",
+    "no-mixed-spaces-and-tabs": "warn",
+    // Carried over from the original configuration, as warnings.
+    "quotes": ["warn", "single"],
+    "eol-last": "off",
+    "no-underscore-dangle": "off",
+    "no-trailing-spaces": ["warn", { "skipBlankLines": true }]
+  },
+  "overrides": [
+    { "files": ["Gruntfile.js"], "env": { "node": true, "amd": false } }
+  ]
 }
