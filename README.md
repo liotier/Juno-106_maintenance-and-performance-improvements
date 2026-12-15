@@ -140,6 +140,9 @@ BBD-style chorus effect.
   * Fixed chorus/phaser modulation depth (tuna.js) going stale when delay or rate changed after the effect was created
   * Fixed an intermittent startup failure ("Marionette is not defined"): most views use the global `Marionette` while depending only on `backbone`, so they could run before Marionette had loaded from the CDN
   * Screens below 1024×768 now get an explanation (the size the browser reports, and the effect of display scaling) instead of a bare refusal
+  * A refused MIDI permission now shows the no-MIDI state; the MIDI indicator used to vanish
+  * `Share patch` offers the URL for copying by hand when the clipboard is refused, and copies once per click instead of twice
+  * Text falls back to a sans-serif font, not the browser's serif default, when web fonts cannot load
   * Fixed a crash selecting a MIDI device when none was already remembered from a previous session
   * Font Awesome is now self-hosted instead of loaded from a third-party CDN
 
