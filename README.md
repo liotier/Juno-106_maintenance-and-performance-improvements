@@ -40,6 +40,7 @@ The protocol, for anyone wanting to drive 106.js from another page:
 * Notes: `{type: 'noteOn', value: 60}` and `{type: 'noteOff', value: 60}`, where `value` is a MIDI note number. Velocity is not used: the original Juno-106 keyboard was not velocity-sensitive either. `pitchBend` and `CC` messages in the same shape go to the same handler as Web MIDI input.
 * 106.js posts `'juno106:ready'` to its opener once loaded, and to any accepted page that sends `'juno106:ping'`. That lets a reloaded Ouarpeggiator reconnect to an open 106.js window without reloading it and losing the patch.
 * It then reports its audio state as `'juno106:audio:running'` or `'juno106:audio:suspended'`, and again whenever that state changes.
+* On a screen less than 1024 pixels wide or 768 high, 106.js shows an explanation instead of its control panel. The synth still plays incoming notes, and it also posts `'juno106:ui:unsupported'`, so that Ouarpeggiator can tell its user why the panel is missing.
 
 # Synthesis Overview
 

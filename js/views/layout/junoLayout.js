@@ -89,7 +89,9 @@ define([
             // window it opened before a reload), and 'juno106:audio:running' or
             // 'juno106:audio:suspended' whenever the AudioContext changes
             // state, so Ouarpeggiator can tell the user whether a click on
-            // this tab is still needed to hear anything.
+            // this tab is still needed to hear anything, and
+            // 'juno106:ui:unsupported' when the screen is too small for the
+            // control panel (the synth still plays).
             initOuarpeggiatorBridge: function() {
                 // The deployed Ouarpeggiator, plus local development servers.
                 // Messages from any other origin are ignored silently: browser
@@ -166,8 +168,7 @@ define([
                     peer = { win: e.source, origin: e.origin };
 
                     if (e.data === 'juno106:ping') {
-                        tell('juno106:ready');
-                        tell(audioState());
+                        announce();
                         return;
                     }
                     if (!e.data || typeof e.data !== 'object') {
@@ -179,8 +180,17 @@ define([
                     midiVent.trigger('message', e.data);
                 });
 
-                tell('juno106:ready');
-                tell(audioState());
+                // 'juno106:ui:unsupported': the screen is too small for the
+                // control panel (see main.js), though the synth still plays.
+                function announce() {
+                    tell('juno106:ready');
+                    tell(audioState());
+                    if (App.screenTooSmall) {
+                        tell('juno106:ui:unsupported');
+                    }
+                }
+
+                announce();
             },
 
             onShow: function() {
