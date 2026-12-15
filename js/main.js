@@ -71,6 +71,10 @@ require([
     		return node;
     	};
         
+        // The control panel is laid out for at least 1024x768. Below that the
+        // panel is withheld, and UnsupportedItemView explains why.
+        App.screenTooSmall = screen.width < 1024 || screen.height < 768;
+
         var junoLayout = new JunoLayout();
         var headerView = new HeaderItemView();
         var unsupported = new UnsupportedItemView();
@@ -93,7 +97,7 @@ require([
         
         
         
-        if(screen.width < 1024 || screen.height < 768) {
+        if(App.screenTooSmall) {
             App.content.show(unsupported);
         } else {
             App.content.show(junoLayout);

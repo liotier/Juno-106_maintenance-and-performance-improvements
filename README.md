@@ -6,7 +6,7 @@
 
 # System Requirements
 
-Minimum window size of 1024x768. A modern browser with Web Audio API support is required (Chrome, Firefox, Safari, Edge).
+Minimum screen size of 1024×768, as the browser reports it: display scaling lowers that figure, so a 1920×1080 screen at 150 % counts as 1280×720. A modern browser with Web Audio API support is required (Chrome, Firefox, Safari, Edge).
 
 # How to play
 
@@ -138,6 +138,8 @@ BBD-style chorus effect.
   * Removed an always-on overdrive effect that subtly distorted all output, most audibly on sharp transients
   * Fixed a per-voice oscillator leak: a chorus detune oscillator was started per note but never stopped, leaking one running oscillator per note played
   * Fixed chorus/phaser modulation depth (tuna.js) going stale when delay or rate changed after the effect was created
+  * Fixed an intermittent startup failure ("Marionette is not defined"): most views use the global `Marionette` while depending only on `backbone`, so they could run before Marionette had loaded from the CDN
+  * Screens below 1024×768 now get an explanation (the size the browser reports, and the effect of display scaling) instead of a bare refusal
   * Fixed a crash selecting a MIDI device when none was already remembered from a previous session
   * Font Awesome is now self-hosted instead of loaded from a third-party CDN
 
