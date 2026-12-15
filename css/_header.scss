@@ -23,12 +23,12 @@
         vertical-align: middle;
         cursor: pointer;
     }
-    font-family: Audiowide;
+    font-family: Audiowide, sans-serif;
 }
 
 .header__link {
     color: white;
-    font-family: Audiowide;
+    font-family: Audiowide, sans-serif;
     text-decoration: none;
     &:hover {
         color: $led-on-clr;
@@ -73,7 +73,7 @@
     font-size: 20px;
     padding: 2px;
     margin: 0;
-    font-family: Audiowide;
+    font-family: Audiowide, sans-serif;
     border: none;
     background: transparent;
     color: $led-on-clr;
@@ -86,7 +86,7 @@
     gap: 6px;
     padding: 6px 14px;
     border-radius: 20px;
-    font-family: Audiowide;
+    font-family: Audiowide, sans-serif;
     font-size: 13px;
     color: white;
     text-decoration: none;
