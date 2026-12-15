@@ -153,6 +153,9 @@ GitHub Pages serves from `master-but-with-ouarpeggiator-integration`.
   * Fixed an intermittent startup failure ("Marionette is not defined") when the local templates arrived before Marionette did from the CDN
   * Screens below 1024×768 get an explanation (the size the browser reports, and the effect of display scaling) instead of a bare refusal
   * Ouarpeggiator bridge: reports whether audio is running, answers a reloaded Ouarpeggiator so it can reconnect, and asks for the click browsers require before sound
+  * A refused MIDI permission now shows the no-MIDI state; the MIDI indicator used to vanish
+  * `Share patch` offers the URL for copying by hand when the clipboard is refused, and copies once per click instead of twice
+  * Text falls back to a sans-serif font, not the browser's serif default, when web fonts cannot load
 
 # License
 
