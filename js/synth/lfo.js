@@ -76,7 +76,6 @@ define([
             
             function disablePwmMod() {
                 var now = App.context.currentTime;
-                enabled = false;
                 pwmMod.gain.cancelScheduledValues(now);
                 pwmMod.gain.setValueAtTime(0, now);
             }
