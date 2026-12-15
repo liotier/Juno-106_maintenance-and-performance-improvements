@@ -123,7 +123,7 @@ define([
 
                 function hideBanner() {
                     if (banner) {
-                        banner.parentNode.removeChild(banner);
+                        banner.remove();
                         banner = null;
                     }
                 }
