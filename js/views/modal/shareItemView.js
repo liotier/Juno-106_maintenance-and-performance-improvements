@@ -29,7 +29,7 @@ define([
                 // so unbind first: one click must copy once.
                 this.$('.js-share').off('click.share').on('click.share', function() {
                     var url = this.url;
-                    var copied = navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject();
+                    var copied = navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject(new Error('No Clipboard API'));
                     copied.then(function() {
                         this.$('.js-share').removeClass('fa-share-square').addClass('fa-check-square');
                     }.bind(this), function() {
