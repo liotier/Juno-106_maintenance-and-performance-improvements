@@ -135,6 +135,11 @@ GitHub Pages serves from `master-but-with-ouarpeggiator-integration`.
   * Fixed a per-note oscillator leak: every note left a silent detune oscillator running forever, progressively consuming CPU
   * Fixed chorus modulation depth going stale when delay or rate changed (tuna.js)
   * Fixed a crash when selecting a MIDI device without a previously-remembered one
+  * Fixed an intermittent startup failure ("Marionette is not defined") when the local templates arrived before Marionette did from the CDN
+  * Screens below 1024×768 get an explanation (the size the browser reports, and the effect of display scaling) instead of a bare refusal
+  * A refused MIDI permission now shows the no-MIDI state; the MIDI indicator used to vanish
+  * `Share patch` offers the URL for copying by hand when the clipboard is refused, and copies once per click instead of twice
+  * Text falls back to a sans-serif font, not the browser's serif default, when web fonts cannot load
 
 # License
 
