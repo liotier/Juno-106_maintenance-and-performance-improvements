@@ -626,7 +626,7 @@
 /* TEXT */
 body {
   background-color: black;
-  font-family: Audiowide;
+  font-family: Audiowide, sans-serif;
 }
 
 div, section {
@@ -640,7 +640,7 @@ div, section {
 
 p, span {
   color: white;
-  font-family: 'Raleway';
+  font-family: 'Raleway', sans-serif;
   font-weight: 600;
   margin: 5px;
   cursor: default;
@@ -1178,7 +1178,7 @@ hr {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: Audiowide;
+  font-family: Audiowide, sans-serif;
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
@@ -1224,7 +1224,7 @@ hr {
 }
 
 .modal-info__item--emphasis {
-  font-family: 'Audiowide';
+  font-family: 'Audiowide', sans-serif;
   text-decoration: underline;
 }
 
@@ -1249,7 +1249,7 @@ hr {
 
 .header__title {
   color: #CC3300;
-  font-family: Audiowide;
+  font-family: Audiowide, sans-serif;
 }
 .header__title > i {
   vertical-align: middle;
@@ -1258,7 +1258,7 @@ hr {
 
 .header__link {
   color: white;
-  font-family: Audiowide;
+  font-family: Audiowide, sans-serif;
   text-decoration: none;
 }
 .header__link:hover {
@@ -1303,7 +1303,7 @@ hr {
   font-size: 20px;
   padding: 2px;
   margin: 0;
-  font-family: Audiowide;
+  font-family: Audiowide, sans-serif;
   border: none;
   background: transparent;
   color: #CC3300;
@@ -1316,7 +1316,7 @@ hr {
   gap: 6px;
   padding: 6px 14px;
   border-radius: 20px;
-  font-family: Audiowide;
+  font-family: Audiowide, sans-serif;
   font-size: 13px;
   color: white;
   text-decoration: none;
@@ -1361,7 +1361,6 @@ hr {
   float: left;
   display: block;
   padding: 5px 5px 5px 20px;
-  margin-bottom: 5px;
   background-color: white;
   cursor: pointer;
   margin: 0;
