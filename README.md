@@ -4,6 +4,8 @@
 
 [You can play 106.js here](https://liotier.github.io/Juno-106_maintenance-and-performance-improvements/)
 
+![106.js web interface: 106.js running in a browser, with control panels for LFO, DCO, VCF, HPF, VCA, ENV, Chorus and MIDI above an on-screen piano keyboard](Screenshot_Juno106_web_emulator.png)
+
 # How to play
 
 106.js is best played with a MIDI keyboard. See [the next section](README.md#midi) for MIDI setup instructions. Notes can also be played with a computer keyboard, or by clicking the keys with a mouse. Like the original hardware synthesizer, 106.js can play up to 6 notes at a time.
