@@ -8,6 +8,8 @@
  */
 @font-face {
   font-family: 'FontAwesome';
+  /* Nothing for a moment rather than the empty box of a fallback font: these
+     are icons, not text */
   font-display: block;
   src: url('../fonts/fontawesome-webfont.eot');
   src: url('../fonts/fontawesome-webfont.eot?#iefix') format('embedded-opentype'),
