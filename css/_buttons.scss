@@ -1,13 +1,16 @@
+@use "sass:color";
+@use "colors" as *;
+
 .button {
     height: 35px;
     width: 55px;
-    &:first-of-type {
-        margin: 80px 3px 3px 3px;
-    }
     margin: 10px 3px 3px 3px;
     align-self: center;
     border-radius: 2px;
     opacity: .8;
+    &:first-of-type {
+        margin: 80px 3px 3px 3px;
+    }
     &.pressed {
         opacity: 1;
     }
@@ -18,12 +21,12 @@
 
 .button--orange {
     @extend .button;
-    background: linear-gradient(0deg, darken($button-orange-clr, 10%), $button-orange-clr);
+    background: linear-gradient(0deg, color.adjust($button-orange-clr, $lightness: -10%), $button-orange-clr);
 }
 
 .button--yellow {
     @extend .button;
-    background: linear-gradient(0deg, darken($button-yellow-clr, 10%), $button-yellow-clr);
+    background: linear-gradient(0deg, color.adjust($button-yellow-clr, $lightness: -10%), $button-yellow-clr);
 }
 
 .button--midi {

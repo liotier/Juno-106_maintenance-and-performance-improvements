@@ -16,7 +16,6 @@ require.config({
         'backbone.marionette': './vendor/backbone.marionette',
         'backbone.wreqr': './vendor/backbone.wreqr',
         hbs: './vendor/hbs',
-        requireLib: './vendor/require',
         'backbone.modal': './vendor/backbone.modal',
         'handlebars-v4.7.8': './vendor/handlebars-v4.7.8'
     },

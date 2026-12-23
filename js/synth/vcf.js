@@ -4,9 +4,12 @@ define([
 ],
     
     function(App, util) {
+
+        function getResonanceFromValue(value) {
+            return util.getFaderCurve(value) * 20 + 1;
+        }
+
         function VCF(options) {
-            var that = this;
-            
             var envelopeOffset = options.envConstants.envelopeOffset;
             var attackMax = options.envConstants.attackMax;
             var decayReleaseMax = options.envConstants.decayReleaseMax;
@@ -98,21 +101,16 @@ define([
             }
             
             function getEnvModAmount(value) {
-                // Multiply fader value (0-1) by log2(2200) for total octaves 
+                // Multiply fader value (0-1) by log2(2200) for total octaves
                 // in filter, then by 1200 for cents/octave; negative value
                 // for inverted filter
                 return inverted ? -(value * 13323.94537) :
                     value * 13323.94537;
             }
             
-            function getResonanceFromValue(value) {
-                return util.getFaderCurve(value) * 20 + 1;
-            }
-            
             function getCutoffFreqFromValue(value) {
                 var nyquist = App.context.sampleRate / 2;
-                var freq = util.getFaderCurve(value) * nyquist;
-                return freq > filterMinimum ? freq : filterMinimum;
+                return Math.max(util.getFaderCurve(value) * nyquist, filterMinimum);
             }
             
             function setDecay() {
@@ -168,37 +166,34 @@ define([
             };
             
             this.disconnect = function() {
-                try { offset.stop(); } catch(e) {}
-                try { offset.disconnect(); } catch(e) {}
-                try { filterEnvelope.disconnect(); } catch(e) {}
-                try { envMod.disconnect(); } catch(e) {}
-                try { keyFollow.disconnect(); } catch(e) {}
-                try { filter1.disconnect(); } catch(e) {}
-                try { filter2.disconnect(); } catch(e) {}
+                offset.stop();
+                [offset, filterEnvelope, envMod, keyFollow, filter1, filter2].forEach(function(node) {
+                    util.unplug(node);
+                });
             };
 
             Object.defineProperties(this, {
                 'cutoff': {
-                    'set': function(value) { 
+                    'set': function(value) {
                         filterCutoff = getCutoffFreqFromValue(value);
                         setFilter();
                     }
                 },
                 'envMod': {
-                    'set': function(value) { 
+                    'set': function(value) {
                         envModValue = value;
                         envMod.gain.value = getEnvModAmount(value);
                     }
                 },
                 'attack': {
-                    'set': function(e) { 
+                    'set': function(e) {
                         var now = App.context.currentTime;
                         var attacking = now < e.timing.attack + attackLength;
                         
                         envelope.attack = e.value;
                         setupEnvelope();
                         if(attacking) {
-                            that.noteOn(filterEnvelope.gain.value);
+                            this.noteOn(filterEnvelope.gain.value);
                         }
                     }
                 },
@@ -217,7 +212,7 @@ define([
                 'sustain': {
                     'set': function(e) {
                         var now = App.context.currentTime;
-                        var sustaining = now > e.timing.attack + attackLength + decayLength && 
+                        var sustaining = now > e.timing.attack + attackLength + decayLength &&
                             e.timing.release === null;
                     
                         envelope.sustain = e.value;
@@ -230,13 +225,13 @@ define([
                 'release': {
                     'set': function(e) {
                         var now = App.context.currentTime;
-                        var releasing = e.timing.release && 
+                        var releasing = e.timing.release &&
                             now < e.timing.release + releaseLength;
                         
                         envelope.release = e.value;
                         setupEnvelope();
                         if(releasing) {
-                            that.noteOff();
+                            this.noteOff();
                         }
                     }
                 },
@@ -250,9 +245,9 @@ define([
                     }
                 },
                 'keyFollow': {
-                    'set': function(value) { 
+                    'set': function(value) {
                         var now = App.context.currentTime;
-                        keyFollow.gain.setValueAtTime(setKeyFollow(value), now); 
+                        keyFollow.gain.setValueAtTime(setKeyFollow(value), now);
                     }
                 }
             });

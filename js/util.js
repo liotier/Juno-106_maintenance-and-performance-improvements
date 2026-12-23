@@ -13,6 +13,27 @@ define([
                 return App.context.sampleRate / 2;
             },
             
+            // Gain of the amplifier for a level of 0 to 1. Squared, as notes
+            // have always sounded: the level used to count once in the VCA and
+            // once in the envelope, which a held note missed
+            getLevelGain: function(level) {
+                return 0.25 * level * level;
+            },
+            
+            // Cut one connection of a node or, without a destination, all of
+            // them. Used while a voice is taken apart
+            unplug: function(output, input) {
+                try {
+                    if(input) {
+                        output.disconnect(input);
+                    } else {
+                        output.disconnect();
+                    }
+                } catch(e) {
+                    // It was not connected: that is the result we want
+                }
+            },
+            
             frequencyFromMidiNote: function(noteNumber) {
                 return 440 * Math.pow(2, (noteNumber - 69) / 12);
             },
@@ -22,7 +43,7 @@ define([
                 var octave = Math.floor(noteNumber / 12);
                 var pitch = pitchMap[noteNumber % 12];
                 
-                return pitch.toString() + octave.toString();   
+                return pitch.toString() + octave.toString();
             },
             
             keyMap: {

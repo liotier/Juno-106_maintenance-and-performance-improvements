@@ -209,7 +209,7 @@ define([
             },
             
             set: function(attributes, options) {
-                if(typeof attributes === 'string' && attributes.indexOf('cho') !== -1) {
+                if(typeof attributes === 'string' && attributes.includes('cho')) {
                     this.setChorus(attributes, options);
                 } else {
                     Backbone.Model.prototype.set.call(this, attributes, options);

@@ -24,28 +24,26 @@ define([
             },
 
             initialize: function() {
-                var that = this;
-
                 this.dragging = null;
                 this._viewId = _.uniqueId('moduleView');
 
-                this._onMouseMove = _.throttle(function(e) {
-                    if(!_.isNull(that.dragging)) {
-                        that.dragging.addClass('dragging');
+                this._onMouseMove = _.throttle((e) => {
+                    if(!_.isNull(this.dragging)) {
+                        this.dragging.addClass('dragging');
 
-                        if(that.dragging.hasClass('fader__knob')) {
-                            that.calculateFaderMovement(that.dragging, e.pageY);
-                        } else if(that.dragging.hasClass('switch__knob')) {
-                            that.calculateSwitchMovement(that.dragging, e.pageY);
+                        if(this.dragging.hasClass('fader__knob')) {
+                            this.calculateFaderMovement(this.dragging, e.pageY);
+                        } else if(this.dragging.hasClass('switch__knob')) {
+                            this.calculateSwitchMovement(this.dragging, e.pageY);
                         }
                     }
                 }, 16);
 
-                this._onMouseUp = function(e) {
-                    if(that.dragging) {
-                        that.dragging.removeClass('dragging');
+                this._onMouseUp = () => {
+                    if(this.dragging) {
+                        this.dragging.removeClass('dragging');
                     }
-                    that.dragging = null;
+                    this.dragging = null;
                 };
 
                 $(window).on('mousemove.' + this._viewId, this._onMouseMove);
@@ -58,13 +56,11 @@ define([
             },
 
             bindFaders: function() {
-                var that = this;
-
-                this.ui.faderKnob.mousedown(function(e) {
-                    that.dragging = $(e.currentTarget);
-                    that.clickOffset = e.pageY - that.dragging.offset().top;
-                    that._dragSlotHeight = that.dragging.parent().height();
-                    that._dragSlotTop = that.dragging.parent().offset().top;
+                this.ui.faderKnob.mousedown((e) => {
+                    this.dragging = $(e.currentTarget);
+                    this.clickOffset = e.pageY - this.dragging.offset().top;
+                    this._dragSlotHeight = this.dragging.parent().height();
+                    this._dragSlotTop = this.dragging.parent().offset().top;
                 });
             },
 
@@ -113,47 +109,43 @@ define([
             },
 
             setupSwitchPositions: function() {
-                var that = this;
-                var positionArray;
                 this.positions = {};
-                this.ui.switchKnob.each(function(i, knob) {
-                    positionArray = [];
-                    var multiplier = $(this).parent().height() / $(this).data().length;
-                    for(var j = 0; j < $(this).data().length; j++) {
+                this.ui.switchKnob.each((i, knob) => {
+                    var positionArray = [];
+                    var length = $(knob).data().length;
+                    var multiplier = $(knob).parent().height() / length;
+                    for(var j = 0; j < length; j++) {
                         positionArray.push((j * multiplier));
                     }
-                    that.positions[$(this).data('param')] = positionArray;
+                    this.positions[$(knob).data('param')] = positionArray;
                 });
-
             },
 
             bindSwitches: function() {
-                var that = this;
-                this.$('.switch').mousedown(function(e) {
-                    that.dragging = $(e.currentTarget).find('.switch__knob');
+                this.$('.switch').mousedown((e) => {
+                    this.dragging = $(e.currentTarget).find('.switch__knob');
                 });
-                this.$('.switch').click(function(e) {
+                this.$('.switch').click((e) => {
                     var el = $(e.currentTarget).find('.switch__knob');
                     if(el.data('length') !== 2) return;
                     var current = el.data('value');
                     var newValue = current === 0 ? 1 : 0;
                     el.data('value', newValue);
-                    that.updateSwitchUI(el, el.data('param'), newValue);
-                    that.triggerUpdate(el.data('param'), newValue);
+                    this.updateSwitchUI(el, el.data('param'), newValue);
+                    this.triggerUpdate(el.data('param'), newValue);
                 });
             },
 
             // Allow clicking labels next to a 3-position switch to jump directly to that position.
             bindRangeLabels: function(labelSelector, switchParam) {
-                var that = this;
-                $(labelSelector).click(function(e) {
+                $(labelSelector).click((e) => {
                     var labels = $(labelSelector).toArray().reverse();
                     var idx = labels.indexOf(e.currentTarget);
                     if(idx < 0) return;
-                    var el = that.$('[data-param="' + switchParam + '"]');
+                    var el = this.$('[data-param="' + switchParam + '"]');
                     el.data('value', idx);
-                    that.updateSwitchUI(el, switchParam, idx);
-                    that.triggerUpdate(switchParam, idx);
+                    this.updateSwitchUI(el, switchParam, idx);
+                    this.triggerUpdate(switchParam, idx);
                 });
             },
 
