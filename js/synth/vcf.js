@@ -16,6 +16,7 @@ define([
             var filter2 = App.context.createBiquadFilter();
             var inverted = options.inverted;
             var envMod = App.context.createGain();
+            var envModValue = options.vcfEnv;
             var offset = createDCOffset();
             var filterEnvelope = App.context.createGain();
             
@@ -56,8 +57,8 @@ define([
             function setRes(value) {
                 var now = App.context.currentTime;
                 var resonance = getResonanceFromValue(value);
-                filter1.Q.setValueAtTime(resonance / 2, now);
-                filter2.Q.setValueAtTime(resonance / 2, now);
+                filter1.Q.setValueAtTime(resonance, now);
+                filter2.Q.setValueAtTime(resonance, now);
             }
             
             function setFilter(value) {
@@ -185,6 +186,7 @@ define([
                 },
                 'envMod': {
                     'set': function(value) { 
+                        envModValue = value;
                         envMod.gain.value = getEnvModAmount(value);
                     }
                 },
@@ -242,7 +244,10 @@ define([
                     'set': function(value) { setRes(value); }
                 },
                 'invert': {
-                    'set': function(value) { inverted = !value; }
+                    'set': function(value) {
+                        inverted = !value;
+                        envMod.gain.value = getEnvModAmount(envModValue);
+                    }
                 },
                 'keyFollow': {
                     'set': function(value) { 
