@@ -1,7 +1,7 @@
 // Most views call Marionette.* (or Backbone.Marionette.*) while their module
 // is being defined, yet list only 'backbone' as a dependency. RequireJS runs a
 // module as soon as its own dependencies are in, so whenever the local
-// templates arrive before Marionette does from the CDN, a view runs first and
+// templates arrive before Marionette does, a view runs first and
 // the page dies with "Marionette is not defined". Loading Marionette on its
 // own first guarantees the globals exist before any view is even requested.
 require(['backbone', 'backbone.marionette'], function() {

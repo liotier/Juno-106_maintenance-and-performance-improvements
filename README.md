@@ -145,4 +145,8 @@ BBD-style chorus effect.
   * Text falls back to a sans-serif font, not the browser's serif default, when web fonts cannot load
   * Fixed a crash selecting a MIDI device when none was already remembered from a previous session
   * Font Awesome is now self-hosted instead of loaded from a third-party CDN
+  * A note that ends no longer stops the LFO on the notes still held: vibrato, filter and pulse width modulation went silent for all of them
+  * A control moved while a note sounds gives that note the value the next one gets: resonance, waveform levels, pulse width and loudness used to differ, and the filter envelope's NORM/INV switch had no effect until its amount moved
+  * Damaged patch links load what can be read from them, instead of an error page or a silent synth
+  * jQuery 2.2.4, Backbone 1.3.3 and Underscore 1.9.1, the versions Marionette 2.4.1 was written for, are bundled instead of loaded from a CDN
 
