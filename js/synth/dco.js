@@ -108,7 +108,7 @@ define([
                 var osc = App.context.createPulseOscillator();
                 var gain = App.context.createGain();
                 
-                pwm *= 0.8;
+                pwm = getWidth(pwm);
                 
                 osc.frequency.value = frequency;
                 gain.gain.value = util.getFaderCurve(level);
@@ -125,6 +125,12 @@ define([
                 pulseWidthNode = osc.width;
                 pulseWidth = pwm;
                 return gain;
+            }
+        
+            // From the model's pulse width, itself 0.8 of the fader, to the
+            // width of the oscillator: 0 is a square wave, 1 no wave at all
+            function getWidth(modelWidth) {
+                return modelWidth * 0.8;
             }
         
             function createOsc(frequency, type, level) {
@@ -171,10 +177,10 @@ define([
 
             Object.defineProperties(this, {
                 'sawtooth': {
-                    'set': function(value) { setSawtoothLevel(0.5 * value); }
+                    'set': function(value) { setSawtoothLevel(value); }
                 },
                 'pulse': {
-                    'set': function(value) { setPulseLevel(0.5 * value); }
+                    'set': function(value) { setPulseLevel(util.getFaderCurve(value)); }
                 },
                 'sub': {
                     'set': function(value) { setSubLevel(value); }
@@ -184,16 +190,20 @@ define([
                 },
                 'pwm': {
                     'get': function() { return pulseWidthNode; },
+                    // The fader's value; a new note gets the model's
+                    // getPulseWidth(), 0.8 of it
                     'set': function(value) {
-                        pulseWidth = value * 0.8;
+                        var modelWidth = value * 0.8;
+                        pulseWidth = getWidth(modelWidth);
                         if(!lfoPwmEnabled) {
                             setPulseWidth();
                         }
-                        that.trigger('pwm', value);
+                        that.trigger('pwm', modelWidth);
                     }
                 },
                 'lfoPwmEnabled': {
                     'set': function(value) {
+                        lfoPwmEnabled = value;
                         if(value === 1) {
                             setPulseWidth(0);
                         } else {
