@@ -1,3 +1,5 @@
+@use "buttons" as *;
+
 .knob-container--range {
     @extend .button-container;
     position: relative;

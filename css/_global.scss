@@ -1,9 +1,11 @@
+@use "colors" as *;
+@import url(https://fonts.googleapis.com/css?family=Raleway:400,600,700);
+
 /* BORDERS */
 $module-border: 1px;
 $border-radius: 8px;
 
 /* TEXT */
-@import url(https://fonts.googleapis.com/css?family=Raleway:400,600,700);
 $header-size: 25px;
 $header-line-height: 30px;
 $label-size: 16px;
@@ -19,7 +21,6 @@ body {
 div, section {
     user-select: none;
     -webkit-user-select: none;
-    -moz-user-select: none;
     height: inherit;
     box-sizing: border-box;
 }
