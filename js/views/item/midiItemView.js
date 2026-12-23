@@ -45,8 +45,10 @@ define([
                     return this.getMidiAssignment(param);
                 }.bind(this));
 
+                // Whether a control can be mapped: that takes a chosen input,
+                // not just a connected one
                 this.midiChannel.reqres.setHandler('input', function() {
-                    return this.inputs.length;
+                    return this.activeDevice !== null;
                 }.bind(this));
             },
 
