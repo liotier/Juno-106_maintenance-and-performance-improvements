@@ -5,6 +5,10 @@ define([
     
     function(App, util) {
 
+        // From the model's pulse width, itself 0.8 of the fader, to the width
+        // of the oscillator: 0 is a square wave, 1 no wave at all
+        var WIDTH_FACTOR = 0.8;
+
         // Shared noise buffer — allocated once, reused by all voices
         var sharedNoiseBuffer = null;
         function getSharedNoiseBuffer() {
@@ -21,11 +25,14 @@ define([
 
         function DCO(options) {
 
-            this.input = [];
-            this.output = [];
-            this.oscillators = [];
+            var input = [];
+            var output = [];
+            var oscillators = [];
 
-            var that = this;
+            this.input = input;
+            this.output = output;
+            this.oscillators = oscillators;
+
             // Small random per-voice detuning for analogue warmth (±8 cents)
             var voiceDetune = (Math.random() * 2 - 1) * 8;
             var pitchBendCents = 0;
@@ -39,20 +46,20 @@ define([
             var noise = createNoise(options.waveform.noiseLevel);
             
             
-            function init() {
+            var init = () => {
                 // Start the oscillators, set up mod inputs
-                _.each(that.oscillators, function(oscillator) {
+                _.each(oscillators, (oscillator) => {
                     oscillator.start(0);
-                    oscillator.onended = destroyOscillator;
+                    oscillator.onended = () => { this.trigger('destroyed'); };
                     if(oscillator.frequency) {
                         // Apply per-voice static detuning for analogue warmth
                         oscillator.detune.value = voiceDetune;
-                        that.input.push(oscillator.detune);
+                        input.push(oscillator.detune);
                     }
                 });
 
-                that.NUM_OSCILLATORS = that.oscillators.length;
-            }
+                this.NUM_OSCILLATORS = oscillators.length;
+            };
             
             function setSubLevel(level) {
                 var now = App.context.currentTime;
@@ -99,8 +106,8 @@ define([
                 gain.gain.value = level;
                 whiteNoise.connect(gain);
                 
-                that.oscillators.push(whiteNoise);
-                that.output.push(gain);
+                oscillators.push(whiteNoise);
+                output.push(gain);
                 return gain;
             }
             
@@ -108,7 +115,7 @@ define([
                 var osc = App.context.createPulseOscillator();
                 var gain = App.context.createGain();
                 
-                pwm = getWidth(pwm);
+                pwm = pwm * WIDTH_FACTOR;
                 
                 osc.frequency.value = frequency;
                 gain.gain.value = util.getFaderCurve(level);
@@ -120,43 +127,31 @@ define([
                     osc.width.value = pwm;
                 }
                 
-                that.oscillators.push(osc);
-                that.output.push(gain);
+                oscillators.push(osc);
+                output.push(gain);
                 pulseWidthNode = osc.width;
                 pulseWidth = pwm;
                 return gain;
-            }
-        
-            // From the model's pulse width, itself 0.8 of the fader, to the
-            // width of the oscillator: 0 is a square wave, 1 no wave at all
-            function getWidth(modelWidth) {
-                return modelWidth * 0.8;
             }
         
             function createOsc(frequency, type, level) {
                 var osc = App.context.createOscillator();
                 var gain = App.context.createGain();
                 osc.type = type;
-                osc.frequency.value = frequency;                
+                osc.frequency.value = frequency;
                 gain.gain.value = level;
                 osc.connect(gain);
-                that.oscillators.push(osc);
-                that.output.push(gain);
+                oscillators.push(osc);
+                output.push(gain);
                 return gain;
             }
         
-            function destroyOscillator() {
-                that.trigger('destroyed');
-            }
-        
-            // Stop the oscillators immediately for note-stealing or after the 
+            // Stop the oscillators immediately for note-stealing or after the
             // release envelope completes
-            this.noteOff = function(releaseLength) {
+            this.noteOff = function(releaseLength = 0) {
                 var now = App.context.currentTime;
                 
-                releaseLength = releaseLength || 0;
-                
-                _.each(this.oscillators, function(oscillator) {
+                _.each(oscillators, function(oscillator) {
                     oscillator.stop(now + releaseLength);
                 });
             };
@@ -164,7 +159,7 @@ define([
             // Glide all pitched oscillators from fromFreq to toFreq over glideTime seconds
             this.portamento = function(fromFreq, toFreq, glideTime) {
                 var now = App.context.currentTime;
-                _.each(that.oscillators, function(oscillator) {
+                _.each(oscillators, function(oscillator) {
                     if(!oscillator.frequency) return; // skip noise
                     var targetFreq = oscillator.frequency.value;
                     var ratio = toFreq / fromFreq;
@@ -194,11 +189,11 @@ define([
                     // getPulseWidth(), 0.8 of it
                     'set': function(value) {
                         var modelWidth = value * 0.8;
-                        pulseWidth = getWidth(modelWidth);
+                        pulseWidth = modelWidth * WIDTH_FACTOR;
                         if(!lfoPwmEnabled) {
                             setPulseWidth();
                         }
-                        that.trigger('pwm', modelWidth);
+                        this.trigger('pwm', modelWidth);
                     }
                 },
                 'lfoPwmEnabled': {
@@ -209,7 +204,7 @@ define([
                         } else {
                             setPulseWidth();
                         }
-                        that.trigger('lfoPwmEnabled', value);
+                        this.trigger('lfoPwmEnabled', value);
                     }
                 },
                 'pitchBend': {
@@ -217,7 +212,7 @@ define([
                         pitchBendCents = semitones * 100;
                         var totalCents = voiceDetune + pitchBendCents;
                         var now = App.context.currentTime;
-                        _.each(that.oscillators, function(oscillator) {
+                        _.each(oscillators, function(oscillator) {
                             if(!oscillator.detune) return;
                             oscillator.detune.cancelScheduledValues(now);
                             oscillator.detune.setValueAtTime(totalCents, now);

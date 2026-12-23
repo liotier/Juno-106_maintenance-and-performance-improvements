@@ -21,7 +21,7 @@ define([
             },
             
             initialize: function() {
-                var base = new ModuleBaseItemView();
+                const base = new ModuleBaseItemView();
                 
                 this.events = base.events;
                 this.styleParent = base.styleParent;

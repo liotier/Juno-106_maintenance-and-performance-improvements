@@ -22,13 +22,11 @@ define([
             },
             
             get7BitValue: function(message) {
-                var value = message.MSBValue / 127;
-                return value;
+                return message.MSBValue / 127;
             },
             
             get14BitValue: function(messages) {
-                var value = (messages.LSBValue / 127) + (messages.MSBValue / Math.pow(127, 2));
-                return value;
+                return (messages.LSBValue / 127) + (messages.MSBValue / Math.pow(127, 2));
             },
             
         });

@@ -3,7 +3,7 @@ define([
 ],
     
     function(App) {
-        function HPF(options) {            
+        function HPF(options) {
             var frequencyMap = {
                 0: 0,
                 1: 100,

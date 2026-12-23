@@ -24,7 +24,7 @@ When you've found a sound that you like, click the patch name at the top of the 
 
 For MIDI connectivity, you must use a browser that supports the [Web MIDI API](https://developer.mozilla.org/en-US/docs/Web/API/Web_MIDI_API). Chrome (since v43) and Firefox (since v108) are confirmed to work. Safari does not support Web MIDI.
 
-Every control on 106.js is mappable to respond to MIDI CC messages, and your MIDI mappings will be remembered when you leave the page. This means that once you've mapped the on-screen controls to your hardware controller, you can play 106.js without touching the mouse and keyboard. If you have multiple MIDI inputs, 106.js will remember all of your mappings separately. 106.js supports both 7-bit and 14-bit MIDI messages. Simply right-click a control to begin mapping.
+Every control on 106.js is mappable to respond to MIDI CC messages, and your MIDI mappings will be remembered when you leave the page. This means that once you've mapped the on-screen controls to your hardware controller, you can play 106.js without touching the mouse and keyboard. If you have multiple MIDI inputs, 106.js will remember all of your mappings separately. 106.js supports both 7-bit and 14-bit MIDI messages. Choose your device in the MIDI list, then right-click a control to begin mapping.
 
 **Pitch bend** is automatically supported: if your controller sends MIDI pitch bend messages, they are applied in real time to all active voices (±2 semitones).
 
@@ -101,6 +101,19 @@ BBD-style chorus effect.
 | `upstream-pr` | The improvements rebased onto upstream branding, prepared for submission as a pull request to the [original upstream](https://github.com/stevengoldberg/juno106) |
 
 GitHub Pages serves from `master-but-with-ouarpeggiator-integration`.
+
+# Development
+
+Nothing needs building to run 106.js: serve the repository's root with any web server (`python3 -m http.server`, for example) and open it. RequireJS loads the modules of `js/` one by one, and the libraries are in `js/vendor/`.
+
+The one generated file is `css/style.css`, compiled from the `.scss` files next to it. GitHub Pages serves the repository as it is, so the compiled file is committed: change the `.scss` files, never `css/style.css`, then run the build and commit both. It takes [Node.js](https://nodejs.org) 20 or later.
+
+```
+npm ci
+npm run build    # compiles css/style.scss into css/style.css
+npm run watch    # the same, at each change
+npm run lint     # ESLint
+```
 
 # Technology
 

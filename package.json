@@ -1,22 +1,17 @@
 {
   "name": "juno106",
   "version": "0.1.0",
+  "private": true,
   "description": "Juno 106",
-  "main": "index.html",
+  "scripts": {
+    "build": "sass --no-source-map css/style.scss css/style.css",
+    "watch": "npm run build -- --watch",
+    "lint": "eslint ."
+  },
   "devDependencies": {
-    "babel-eslint": "^4.0.5",
-    "eslint": "^0.24.1",
-    "grunt": "~0.4.1",
-    "grunt-autoprefixer": "^3.0.0",
-    "grunt-compile-handlebars": "~0.7.8",
-    "grunt-concurrent": "~1.0.0",
-    "grunt-contrib-clean": "~0.5.0",
-    "grunt-contrib-copy": "~0.4.1",
-    "grunt-contrib-cssmin": "^0.12.3",
-    "grunt-contrib-requirejs": "~0.4.1",
-    "grunt-contrib-sass": "^0.8.1",
-    "grunt-contrib-watch": "~0.5.3",
-    "load-grunt-tasks": "~1.0.0"
+    "@microsoft/eslint-formatter-sarif": "3.1.0",
+    "eslint": "8.57.1",
+    "sass": "2.3.0"
   },
   "repository": {
     "type": "git",
