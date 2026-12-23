@@ -24,6 +24,16 @@ define([
 
                 JN.addInitializer(function () {
                     document.body.innerHTML = shellTemplate();
+
+                    // A stray '%' in a mangled link cannot be decoded, and
+                    // Backbone would stop there, before the synth is on
+                    // screen: play the default patch instead
+                    try {
+                        decodeURIComponent(window.location.hash);
+                    } catch(e) {
+                        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                    }
+
                     Backbone.history.start();
                 });
 

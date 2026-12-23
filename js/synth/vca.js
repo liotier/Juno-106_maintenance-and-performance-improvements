@@ -10,7 +10,13 @@ define([
             this.output = amplifier;
             
             function init() {
-                amplifier.gain.value = 0.25 * options.maxLevel;
+                amplifier.gain.value = getGain(options.maxLevel);
+            }
+            
+            // Squared, as notes have always sounded: the level used to count
+            // once here and once in the envelope, which a held note missed
+            function getGain(level) {
+                return 0.25 * level * level;
             }
             
             function setLevel(level) {
@@ -21,7 +27,7 @@ define([
             
             Object.defineProperties(this, {
                 'level': {
-                    'set': function(value) { setLevel(0.25 * value); }
+                    'set': function(value) { setLevel(getGain(value)); }
                 }
             });
             

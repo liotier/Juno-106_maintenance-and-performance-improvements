@@ -8,6 +8,13 @@ define([
 ],
 
     function(App, DCO, VCF, ENV, HPF, VCA) {
+
+        function unplug(output, inputs) {
+            _.each(inputs, function(input) {
+                try { output.disconnect(input); } catch(e) {}
+            });
+        }
+
         return Backbone.Marionette.Object.extend({
             initialize: function(data) {
 
@@ -90,7 +97,7 @@ define([
 
                 this.env = new ENV({
                     envelope: options.envelope,
-                    maxLevel: options.volume,
+                    maxLevel: 1, // the level fader is in the VCA
                     envConstants: envConstants
                 });
 
@@ -219,10 +226,12 @@ define([
                 try { this.vcf.disconnect(); } catch(e) {}
                 try { this.hpf.output.disconnect(); } catch(e) {}
 
-                // Disconnect LFO modulation routes
-                try { this.lfo.pitchMod.disconnect(); } catch(e) {}
-                try { this.lfo.freqMod.disconnect(); } catch(e) {}
-                try { this.lfo.pwmMod.disconnect(); } catch(e) {}
+                // Disconnect the LFO from this voice only: all voices share it,
+                // and a disconnect() without a destination would silence the
+                // vibrato, filter and pulse width modulation of the others
+                unplug(this.lfo.pitchMod, this.dco.input);
+                unplug(this.lfo.freqMod, this.vcf.detune);
+                unplug(this.lfo.pwmMod, [this.dco.pwm]);
 
                 // Disconnect DCO outputs
                 if (this.dco.output) {
