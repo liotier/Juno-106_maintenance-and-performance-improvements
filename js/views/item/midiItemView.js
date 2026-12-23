@@ -36,7 +36,7 @@ define([
                 this.messageBuffer = [];
 
                 this.menuChannel.vent.on('click', function(event) {
-                    if(event.indexOf('assign') !== -1) {
+                    if(event.includes('assign')) {
                         this.handleMidiLearn(event.split(':')[1]);
                     }
                 }.bind(this));
@@ -45,8 +45,10 @@ define([
                     return this.getMidiAssignment(param);
                 }.bind(this));
 
+                // Whether a control can be mapped: that takes a chosen input,
+                // not just a connected one
                 this.midiChannel.reqres.setHandler('input', function() {
-                    return this.inputs.length;
+                    return this.activeDevice !== null;
                 }.bind(this));
             },
 
@@ -55,36 +57,32 @@ define([
             },
 
             requestMidi: function() {
-                var that = this;
-
                 this.inputs = [];
 
                 this.ui.midiLabel.hide();
 
-                try {
-                    navigator.requestMIDIAccess().then(function(access) {
-                        if(access.inputs && access.inputs.size > 0) {
-                            that.midi = true;
-                            var inputs = access.inputs.values();
-                            for (var input = inputs.next(); input && !input.done; input = inputs.next()) {
-                                that.inputs.push(input.value);
-                            }
-                            that.render();
-                            that.setCursor();
-                            that.selectMidi();
-                        } else {
-                            that.render();
-                        }
-                    }, function(err) {
-                        // Permission refused, or no MIDI service: show the
-                        // "no MIDI" state instead of leaving the label hidden.
-                        console.log('No MIDI access: ' + (err && err.message));
-                        that.render();
-                    });
-                } catch (e) {
+                if(!navigator.requestMIDIAccess) {
                     console.log('No MIDI access');
                     this.render();
+                    return;
                 }
+
+                navigator.requestMIDIAccess().then((access) => {
+                    if(access.inputs?.size > 0) {
+                        this.midi = true;
+                        this.inputs = Array.from(access.inputs.values());
+                        this.render();
+                        this.setCursor();
+                        this.selectMidi();
+                    } else {
+                        this.render();
+                    }
+                }, (err) => {
+                    // Permission refused, or no MIDI service: show the
+                    // "no MIDI" state instead of leaving the label hidden.
+                    console.log('No MIDI access: ' + err?.message);
+                    this.render();
+                });
             },
 
             setCursor: function() {
@@ -137,7 +135,6 @@ define([
                 var type = this.getMessageType(e);
                 var update = {};
                 var mapping = this.getModelForMessage(e.data[1]);
-                var MSB;
 
                 if(type === 'CC') {
                     if(mapping && mapping.get('LSBController') !== null &&

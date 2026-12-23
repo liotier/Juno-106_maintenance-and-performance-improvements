@@ -4,19 +4,32 @@ define([
 ],
     
     function(App, util) {
+
+        // Depth of the modulation in cents, for a fader at its maximum
+        var PITCH_CENTS = 400;
+        var FREQ_CENTS = 4200; // 3.5 octaves
+
+        function getDelay(value) {
+            return util.getFaderCurve(value) * 3;
+        }
+
+        function getRate(value) {
+            return util.getFaderCurve(value) * 25;
+        }
+
         function LFO(options) {
             var lfo = App.context.createOscillator();
             var pitchMod = App.context.createGain();
-            var freqMod = App.context.createGain();       
+            var freqMod = App.context.createGain();
             var pwmMod = App.context.createGain();
             
-            var delayTime = setDelay(options.lfoDelay);
-            var pitchModFactor = getPitchModFactor(options.lfoPitch);
-            var freqModFactor = getFreqModFactor(options.lfoFreq);
-            var pwmModFactor = getPitchModFactor(options.lfoPwm);
+            var delayTime = getDelay(options.lfoDelay);
+            var pitchModFactor = options.lfoPitch * PITCH_CENTS;
+            var freqModFactor = options.lfoFreq * FREQ_CENTS;
+            var pwmModFactor = options.lfoPwm * PITCH_CENTS;
             var pwmModEnabled = options.lfoPwmEnabled;
             
-            function init() { 
+            function init() {
                 lfo.type = 'triangle';
                 lfo.frequency.value = options.lfoRate;
                 lfo.start(0);
@@ -56,24 +69,6 @@ define([
                 lfo.frequency.setValueAtTime(getRate(value), now);
             }
             
-            function setDelay(value) {
-                return util.getFaderCurve(value) * 3;
-            }
-            
-            function getRate(value) {
-                 return util.getFaderCurve(value) * 25;
-            }
-            
-            function getPitchModFactor(value) {
-                // +/- 400 cents
-                return value * 400;
-            }
-            
-            function getFreqModFactor(value) {
-                // +/- 3.5 octaves
-                return value * 4200;
-            }
-            
             function disablePwmMod() {
                 var now = App.context.currentTime;
                 pwmMod.gain.cancelScheduledValues(now);
@@ -102,15 +97,15 @@ define([
             Object.defineProperties(this, {
                 'pitchMod': {
                     'get': function() { return pitchMod; },
-                    'set': function(value) { 
-                        pitchModFactor = getPitchModFactor(value);
+                    'set': function(value) {
+                        pitchModFactor = value * PITCH_CENTS;
                         setPitchMod();
                     }
                 },
                 'freqMod': {
                     'get': function() { return freqMod; },
-                    'set': function(value) { 
-                        freqModFactor = getFreqModFactor(value);
+                    'set': function(value) {
+                        freqModFactor = value * FREQ_CENTS;
                         setFreqMod();
                     }
                 },
@@ -135,7 +130,7 @@ define([
                     'set': function(value) { setRate(value); }
                 },
                 'delay': {
-                    'set': function(value) { delayTime = setDelay(value); }
+                    'set': function(value) { delayTime = getDelay(value); }
                 }
             });
             

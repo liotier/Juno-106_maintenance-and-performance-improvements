@@ -23,7 +23,12 @@ require([
             App.context = new AudioContext();
         }
         catch(e) {
-            alert('Web Audio API is not supported in this browser');
+            console.error(e);
+            var notice = document.createElement('p');
+            notice.setAttribute('role', 'alert');
+            notice.textContent = 'This browser cannot play 106.js: it does not support the Web Audio API.';
+            document.body.appendChild(notice);
+            return;
         }
         
         
@@ -42,34 +47,34 @@ require([
         App.context.constantOneCurve = constantOneCurve;
         
         App.context.createPulseOscillator = function() {
-    		var node = this.createOscillator();
-    		node.type = "sawtooth";
+            var node = this.createOscillator();
+            node.type = 'sawtooth';
             
-    		var pulseShaper = App.context.createWaveShaper();
-    		pulseShaper.curve = this.pulseCurve;
-    		node.connect(pulseShaper);
-    		var widthGain = App.context.createGain();
-    		widthGain.gain.value = 0; 
-    		node.width = widthGain.gain; 
-    		widthGain.connect(pulseShaper);
+            var pulseShaper = App.context.createWaveShaper();
+            pulseShaper.curve = this.pulseCurve;
+            node.connect(pulseShaper);
+            var widthGain = App.context.createGain();
+            widthGain.gain.value = 0;
+            node.width = widthGain.gain;
+            widthGain.connect(pulseShaper);
             
-    		var constantOneShaper = this.createWaveShaper();
-    		constantOneShaper.curve = this.constantOneCurve;
-    		node.connect(constantOneShaper);
-    		constantOneShaper.connect(widthGain);
+            var constantOneShaper = this.createWaveShaper();
+            constantOneShaper.curve = this.constantOneCurve;
+            node.connect(constantOneShaper);
+            constantOneShaper.connect(widthGain);
 
-    		node.connect = function() {
-    			pulseShaper.connect.apply(pulseShaper, arguments);
-    			return node;
-    		};
-    		
-    		node.disconnect = function() {
-    			pulseShaper.disconnect.apply(pulseShaper, arguments);
-    			return node;
-    		};
+            node.connect = function(...args) {
+                pulseShaper.connect(...args);
+                return node;
+            };
             
-    		return node;
-    	};
+            node.disconnect = function(...args) {
+                pulseShaper.disconnect(...args);
+                return node;
+            };
+            
+            return node;
+        };
         
         // The control panel is laid out for at least 1024x768. Below that the
         // panel is withheld (UnsupportedItemView explains why), but the synth
@@ -105,6 +110,6 @@ require([
             App.content.show(junoLayout);
             App.header.show(headerView);
             App.menu.show(App.contextMenu);
-        }        
+        }
 });
 });

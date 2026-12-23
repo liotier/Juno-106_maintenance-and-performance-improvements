@@ -5,9 +5,6 @@ define([
     
     function(App, util) {
         function ENV(options) {
-                      
-            var that = this;
-        
             var envelopeOffset = options.envConstants.envelopeOffset;
             var attackMax = options.envConstants.attackMax;
             var decayReleaseMax = options.envConstants.decayReleaseMax;
@@ -56,16 +53,16 @@ define([
                 }
             }
         
-            function setAttack(value) {
+            var setAttack = (value) => {
                 var now = App.context.currentTime;
                 var attacking = now < timing.attack + attackLength;
                 
                 attackLength = util.getFaderCurve(value) * attackMax + envelopeOffset;
             
                 if(enabled && attacking) {
-                    that.noteOn(ampMod.gain.value);
+                    this.noteOn(ampMod.gain.value);
                 }
-            }
+            };
         
             function setDecay(value) {
                 var now = App.context.currentTime;
@@ -78,7 +75,7 @@ define([
                 }
             }
         
-            function setRelease(value) {
+            var setRelease = (value) => {
                 var now = App.context.currentTime;
                 var releasing = timing.release &&
                     now < timing.release + releaseLength;
@@ -86,16 +83,15 @@ define([
                 releaseLength = util.getFaderCurve(value) * decayReleaseMax + envelopeOffset;
             
                 if(enabled && releasing) {
-                    that.noteOff();
+                    this.noteOff();
                 }
-            }
+            };
         
             // Trigger the envelope on a keypress.
             // RC-like curves: attack uses setTargetAtTime (concave-down, starts fast),
             // decay also uses setTargetAtTime for the same authentic RC character.
-            this.noteOn = function(initial) {
+            this.noteOn = function(initial = 0) {
                 var now = App.context.currentTime;
-                initial = initial || 0;
 
                 ampMod.gain.cancelScheduledValues(now);
                 ampMod.gain.setValueAtTime(initial, now);

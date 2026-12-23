@@ -1,5 +1,6 @@
 define([
     'application',
+    'util',
     'synth/dco',
     'synth/vcf',
     'synth/env',
@@ -7,13 +8,14 @@ define([
     'synth/vca'
 ],
 
-    function(App, DCO, VCF, ENV, HPF, VCA) {
+    function(App, util, DCO, VCF, ENV, HPF, VCA) {
 
-        function unplug(output, inputs) {
-            _.each(inputs, function(input) {
-                try { output.disconnect(input); } catch(e) {}
-            });
-        }
+        // Settings of the shared tuna.js chorus: off, I and II
+        var CHORUS_SETTINGS = [
+            { bypass: 1 },
+            { bypass: 0, feedback: 0, delay: 0.3, rate: 0.5 },
+            { bypass: 0, feedback: 0, delay: 0.6, rate: 0.8 }
+        ];
 
         return Backbone.Marionette.Object.extend({
             initialize: function(data) {
@@ -80,9 +82,9 @@ define([
                 // drift to it. Removed entirely: dco.js already applies a
                 // static per-voice ±8-cent detune for analogue warmth, without
                 // the drift or the leak.
-                var chorusSetup = function(value) {
-                    chorusToggle.call(this.cho, value);
-                }.bind(this);
+                var chorusSetup = (value) => {
+                    Object.assign(this.cho, CHORUS_SETTINGS[value]);
+                };
 
                 this.vcf = new VCF({
                     frequency: options.vcfFreq,
@@ -124,26 +126,6 @@ define([
                 this.lfo.pwmMod = options.waveform.pulseWidth;
 
                 this.cho = data.cho;
-
-                function chorusToggle(value) {
-                    switch(value) {
-                        case 0:
-                            this.bypass = 1;
-                            break;
-                        case 1:
-                            this.bypass = 0;
-                            this.feedback = 0;
-                            this.delay = 0.3;
-                            this.rate = 0.5;
-                            break;
-                        case 2:
-                            this.bypass = 0;
-                            this.feedback = 0;
-                            this.delay = 0.6;
-                            this.rate = 0.8;
-                            break;
-                    }
-                }
 
                 // Make the tuna.js chorus effect responsive to the UI
                 if(!_.has(this.cho, 'chorusOff')) {
@@ -221,24 +203,19 @@ define([
             },
 
             disconnect: function() {
-                try { this.env.output.disconnect(this.cho.input); } catch(e) {}
-                try { this.vca.output.disconnect(this.env.input); } catch(e) {}
-                try { this.vcf.disconnect(); } catch(e) {}
-                try { this.hpf.output.disconnect(); } catch(e) {}
+                util.unplug(this.env.output, this.cho.input);
+                util.unplug(this.vca.output, this.env.input);
+                this.vcf.disconnect();
+                util.unplug(this.hpf.output);
 
                 // Disconnect the LFO from this voice only: all voices share it,
                 // and a disconnect() without a destination would silence the
                 // vibrato, filter and pulse width modulation of the others
-                unplug(this.lfo.pitchMod, this.dco.input);
-                unplug(this.lfo.freqMod, this.vcf.detune);
-                unplug(this.lfo.pwmMod, [this.dco.pwm]);
+                _.each(this.dco.input, (detune) => { util.unplug(this.lfo.pitchMod, detune); });
+                _.each(this.vcf.detune, (detune) => { util.unplug(this.lfo.freqMod, detune); });
+                util.unplug(this.lfo.pwmMod, this.dco.pwm);
 
-                // Disconnect DCO outputs
-                if (this.dco.output) {
-                    _.forEach(this.dco.output, function(node) {
-                        try { node.disconnect(); } catch(e) {}
-                    });
-                }
+                _.each(this.dco.output, function(node) { util.unplug(node); });
 
                 this.stopListening();
             }
