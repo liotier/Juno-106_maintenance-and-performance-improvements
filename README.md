@@ -139,7 +139,7 @@ GitHub Pages serves from `master-but-with-ouarpeggiator-integration`.
   * **Performance:** white noise buffer shared across voices; fader drag throttled to 60 fps; slot dimensions cached at mousedown; audio nodes fully disconnected on voice release
   * **Memory:** global event listeners namespaced and removed on view destroy
   * Share URL copy uses native [Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API) instead of Flash
-  * Dependency fixes: CDN-pinned jQuery 2.x, Backbone 1.3, Underscore 1.9 for Marionette 2.4.1 compatibility
+  * Dependency fixes: jQuery 2.x, Backbone 1.3, Underscore 1.9 for Marionette 2.4.1 compatibility
   * Octave shift buttons (`<` / `>`) at the ends of the on-screen keyboard (±3 octaves)
   * Lush chorused pad as the default patch on page load; `Reset` returns to a blank init patch
   * Refreshed header toolbar: icon buttons, editable patch-name field, `Share patch`
@@ -156,6 +156,10 @@ GitHub Pages serves from `master-but-with-ouarpeggiator-integration`.
   * A refused MIDI permission now shows the no-MIDI state; the MIDI indicator used to vanish
   * `Share patch` offers the URL for copying by hand when the clipboard is refused, and copies once per click instead of twice
   * Text falls back to a sans-serif font, not the browser's serif default, when web fonts cannot load
+  * A note that ends no longer stops the LFO on the notes still held: vibrato, filter and pulse width modulation went silent for all of them
+  * A control moved while a note sounds gives that note the value the next one gets: resonance, waveform levels, pulse width and loudness used to differ, and the filter envelope's NORM/INV switch had no effect until its amount moved
+  * Damaged patch links load what can be read from them, instead of an error page or a silent synth
+  * jQuery, Backbone and Underscore are bundled instead of loaded from a CDN
 
 # License
 

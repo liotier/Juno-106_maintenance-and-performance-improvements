@@ -7,14 +7,12 @@ require.config({
     paths: {
         tmpl: '../templates',
         tuna: './vendor/tuna',
-        // jQuery 3.7.1, Backbone 1.6.1, and Underscore 1.13.8 are in vendor/,
-        // but Backbone.Marionette 2.4.1 (vendor/backbone.marionette.js) was
-        // written against Backbone ~1.3.x, jQuery ~2.x, and Underscore ~1.9.x.
-        // Upgrading Marionette to work with these newer versions is a significant
-        // migration. For now, pin to CDN versions that are known to be compatible.
-        jquery: 'https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.4/jquery.min',
-        backbone: 'https://cdnjs.cloudflare.com/ajax/libs/backbone.js/1.3.3/backbone-min',
-        underscore: 'https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.9.1/underscore-min',
+        // Backbone.Marionette 2.4.1 was written for these versions: newer ones
+        // of jQuery, Backbone and Underscore take a migration of Marionette.
+        // The three files are the npm packages', unchanged.
+        jquery: './vendor/jquery-2.2.4.min',
+        backbone: './vendor/backbone-1.3.3.min',
+        underscore: './vendor/underscore-1.9.1.min',
         'backbone.marionette': './vendor/backbone.marionette',
         'backbone.wreqr': './vendor/backbone.wreqr',
         hbs: './vendor/hbs',
@@ -45,17 +43,4 @@ requirejs.onError = function(err) {
         '<h2>RequireJS Error: ' + err.requireType + '</h2>' +
         '<p>Failed modules: ' + (err.requireModules || []).join(', ') + '</p>' +
         '<pre>' + err.stack + '</pre>';
-};
-
-window.onerror = function(msg, src, line, col, err) {
-    document.body.style.background = 'white';
-    document.body.style.color = 'black';
-    document.body.style.fontFamily = 'monospace';
-    document.body.style.padding = '20px';
-    document.body.innerHTML =
-        '<h2>JavaScript Error</h2>' +
-        '<p>' + msg + '</p>' +
-        '<p>at ' + src + ':' + line + ':' + col + '</p>' +
-        '<pre>' + (err && err.stack ? err.stack : '') + '</pre>';
-    return false;
 };

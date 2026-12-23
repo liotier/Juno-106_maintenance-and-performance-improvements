@@ -2,6 +2,24 @@ define([
     'backbone'
     ],
     function(Backbone) {
+
+        // How many positions the controls that are not continuous faders have.
+        // Faders go from 0 to 1.
+        var POSITIONS = {
+            'vca-envEnabled': 2,
+            'dco-sawtooth': 2,
+            'dco-pulse': 2,
+            'dco-range': 3,
+            'dco-lfoPwmEnabled': 2,
+            'cho-chorusOff': 2,
+            'cho-chorusI': 2,
+            'cho-chorusII': 2,
+            'vcf-invert': 2,
+            'hpf-cutoff': 4,
+            'uni-enabled': 2
+        };
+        var CHORUS = ['cho-chorusOff', 'cho-chorusI', 'cho-chorusII'];
+
         return Backbone.Model.extend({
             // Default patch loaded when the URL carries no parameters — a lush,
             // chorused Juno-106 pad/strings that shows off the synth's character
@@ -79,6 +97,33 @@ define([
                     'prt-time': 0,
                     'uni-enabled': 0
                 };
+            },
+
+            // The parameters of a patch link that exist, with values their
+            // controls can have. The Web Audio API throws on NaN, and a filter
+            // on a position it has no frequency for.
+            sanitize: function(attributes) {
+                var clean = {};
+                var chorus;
+
+                _.each(this.defaults(), function(unused, param) {
+                    var value = attributes[param];
+                    var last = (POSITIONS[param] || 2) - 1;
+                    if(!_.isFinite(value)) return;
+
+                    value = Math.min(Math.max(value, 0), last);
+                    clean[param] = POSITIONS[param] ? Math.round(value) : value;
+                });
+
+                // The chorus buttons exclude one another
+                if(_.some(CHORUS, function(param) { return _.has(clean, param); })) {
+                    chorus = _.find(CHORUS, function(param) { return clean[param]; }) || CHORUS[0];
+                    _.each(CHORUS, function(param) {
+                        clean[param] = param === chorus ? 1 : 0;
+                    });
+                }
+
+                return clean;
             },
 
             getOptions: function(frequency) {
