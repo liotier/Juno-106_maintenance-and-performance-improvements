@@ -253,7 +253,7 @@ define([
                     update[attr[0]] = parseFloat(attr[1]);
                 });
 
-                this.synth.set(update);
+                this.synth.set(this.synth.sanitize(update));
                 if(this.moduleLayout) {
                     this.moduleLayout.updateUIState();
                 }
