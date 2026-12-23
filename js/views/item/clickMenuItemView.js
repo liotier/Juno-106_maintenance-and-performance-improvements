@@ -85,8 +85,8 @@ define([
                     this.ui.clickMenu.height() - 40;
 
                 return {
-                    x: xOffset < 0 ? xOffset : 0,
-                    y: yOffset < 0 ? yOffset : 0
+                    x: Math.min(xOffset, 0),
+                    y: Math.min(yOffset, 0)
                 };
             },
 

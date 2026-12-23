@@ -120,33 +120,24 @@ define([
             },
 
             noteOnHandler: function(note, frequency) {
-                var that = this;
-
                 var existingVoices = _.filter(this.activeVoices, function(v) { return v.note === note; });
-                _.each(existingVoices, function(v) {
+                _.each(existingVoices, (v) => {
                     v.stealNote();
-                    that.stopListening(v);
-                    that.activeVoices = _.without(that.activeVoices, v);
+                    this.stopListening(v);
+                    this.activeVoices = _.without(this.activeVoices, v);
                 });
 
                 var fromFrequency = (this.portamentoTime > 0) ? this.lastFrequency : null;
 
                 if(this.unisonEnabled) {
-                    _.each(this.activeVoices, function(v) {
+                    _.each(this.activeVoices, (v) => {
                         v.stealNote();
-                        that.stopListening(v);
+                        this.stopListening(v);
                     });
                     this.activeVoices = [];
 
                     for(var i = 0; i < MAX_POLYPHONY; i++) {
-                        var uv = this.spawnVoice(frequency, fromFrequency);
-                        uv.note = note;
-                        this.listenToOnce(uv, 'killVoice', function(deadVoice) {
-                            return function() {
-                                that.activeVoices = _.without(that.activeVoices, deadVoice);
-                            };
-                        }(uv));
-                        this.activeVoices.push(uv);
+                        this.addVoice(note, frequency, fromFrequency);
                     }
                 } else {
                     if(this.activeVoices.length === MAX_POLYPHONY) {
@@ -155,15 +146,19 @@ define([
                         this.activeVoices.shift();
                     }
 
-                    var voice = this.spawnVoice(frequency, fromFrequency);
-                    voice.note = note;
-                    this.listenToOnce(voice, 'killVoice', function() {
-                        that.activeVoices = _.without(that.activeVoices, voice);
-                    });
-                    this.activeVoices.push(voice);
+                    this.addVoice(note, frequency, fromFrequency);
                 }
 
                 this.lastFrequency = frequency;
+            },
+
+            addVoice: function(note, frequency, fromFrequency) {
+                var voice = this.spawnVoice(frequency, fromFrequency);
+                voice.note = note;
+                this.listenToOnce(voice, 'killVoice', () => {
+                    this.activeVoices = _.without(this.activeVoices, voice);
+                });
+                this.activeVoices.push(voice);
             },
 
             noteOffHandler: function(note) {
@@ -183,7 +178,6 @@ define([
                 var note;
                 var frequency;
                 var length;
-                var that = this;
 
                 if(message.type === 'noteOn') {
                     frequency = util.frequencyFromMidiNote(message.value);
@@ -250,7 +244,7 @@ define([
 
                 _.each(attributes, function(attributePair) {
                     attr = attributePair.split('=');
-                    update[attr[0]] = parseFloat(attr[1]);
+                    update[attr[0]] = Number.parseFloat(attr[1]);
                 });
 
                 this.synth.set(this.synth.sanitize(update));
@@ -266,7 +260,7 @@ define([
                 var patchName = Backbone.Wreqr.radio.channel('global').reqres.request('patchName');
 
                 _.each(attributes, function(attributePair) {
-                    paramString += '?' + attributePair[0] + '=' + parseFloat(attributePair[1].toFixed(6));
+                    paramString += '?' + attributePair[0] + '=' + Number.parseFloat(attributePair[1].toFixed(6));
                 });
 
                 url = window.location.origin + window.location.pathname + '#patch/' +
